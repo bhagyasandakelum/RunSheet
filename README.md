@@ -42,7 +42,17 @@ With scoped **Role-Based Access Control (RBAC)**, team delegation, task tracking
 
 ---
 
-## 🏗️ System Architecture
+## 🏗️ System Architecture 
+
+<img width="766" height="737" alt="yp drawio" src="https://github.com/user-attachments/assets/649f0bfb-d9e4-4bcc-b0bf-d6c81d283daf" />
+<img width="1536" height="1024" alt="ChatGPT Image Jul 6, 2026, 03_47_53 PM" src="https://github.com/user-attachments/assets/4d8c7344-dff9-4e88-b0fb-d417a55c2ca0" />
+<img width="1402" height="1122" alt="ChatGPT Image Jul 10, 2026, 06_54_34 PM" src="https://github.com/user-attachments/assets/db0b5e80-4da2-4dec-bccb-c21e87b7fa57" />
+<img width="1536" height="1024" alt="ChatGPT Image Jul 10, 2026, 08_39_35 PM" src="https://github.com/user-attachments/assets/78c6223b-3870-4595-9e39-8c848dbf520f" />
+<img width="1536" height="1024" alt="ChatGPT Image Jul 15, 2026, 11_04_03 PM" src="https://github.com/user-attachments/assets/386fb82e-5669-456c-8d65-79dcee16aa44" />
+
+
+
+
 
 ```mermaid
 graph TD
