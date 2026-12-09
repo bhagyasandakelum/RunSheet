@@ -35,10 +35,8 @@ export default function DashboardPage() {
     refreshEvents,
   } = useEvent();
 
-  // Active view: defaults to organizer if user organizes this event, else member
-  const [viewMode, setViewMode] = useState<"organizer" | "member">("organizer");
+  const [viewMode, setViewMode] = useState<"organizer" | "member">("member");
 
-  // Data states
   const [organizerData, setOrganizerData] = useState<OrganizerDashboard | null>(null);
   const [memberData, setMemberData] = useState<MemberDashboard | null>(null);
   const [pendingInvitations, setPendingInvitations] = useState<Invitation[]>([]);
@@ -46,7 +44,6 @@ export default function DashboardPage() {
   const [isLoadingDashboard, setIsLoadingDashboard] = useState<boolean>(true);
   const [error, setError] = useState<string | null>(null);
 
-  // Check for pending received invitations
   const checkPendingInvitations = useCallback(async () => {
     try {
       const invs = await invitationService.getMyInvitations();
@@ -62,11 +59,7 @@ export default function DashboardPage() {
   }, [checkPendingInvitations]);
 
   useEffect(() => {
-    if (isActualOrganizer) {
-      setViewMode("organizer");
-    } else {
-      setViewMode("member");
-    }
+    setViewMode(isActualOrganizer ? "organizer" : "member");
   }, [isActualOrganizer, selectedEventId]);
 
   const loadDashboardData = useCallback(async () => {
@@ -81,10 +74,17 @@ export default function DashboardPage() {
       setIsLoadingDashboard(true);
       setError(null);
 
-      const [orgRes, memRes] = await Promise.allSettled([
-        dashboardService.getOrganizerDashboard(selectedEventId),
+      const requests: [
+        Promise<OrganizerDashboard | null>,
+        Promise<MemberDashboard | null>
+      ] = [
+        isActualOrganizer
+          ? dashboardService.getOrganizerDashboard(selectedEventId)
+          : Promise.resolve(null),
         dashboardService.getMemberDashboard(),
-      ]);
+      ];
+
+      const [orgRes, memRes] = await Promise.allSettled(requests);
 
       if (orgRes.status === "fulfilled") {
         setOrganizerData(orgRes.value);
@@ -102,7 +102,7 @@ export default function DashboardPage() {
     } finally {
       setIsLoadingDashboard(false);
     }
-  }, [selectedEventId]);
+  }, [selectedEventId, isActualOrganizer]);
 
   useEffect(() => {
     loadDashboardData();
@@ -126,39 +126,40 @@ export default function DashboardPage() {
     return <PageLoader />;
   }
 
-  // 0 Events State
+  // Empty State: 0 Events
   if (events.length === 0) {
     return (
-      <div className="max-w-2xl mx-auto py-16 px-6 space-y-6">
-        {/* If user has pending invitations received */}
+      <div className="max-w-2xl mx-auto py-12 px-4 space-y-6">
         {pendingInvitations.length > 0 && (
-          <div className="p-6 rounded-3xl bg-amber-50 dark:bg-amber-950/40 border border-amber-500/30 shadow-xs space-y-4 animate-in fade-in">
-            <div className="flex items-center gap-3">
-              <div className="w-10 h-10 rounded-2xl bg-amber-500 text-white flex items-center justify-center font-bold text-sm shadow-sm">
-                ✉️
+          <div className="p-5 rounded-xl bg-amber-50 dark:bg-amber-950/30 border border-amber-500/30 space-y-4">
+            <div className="flex items-start gap-3">
+              <div className="w-9 h-9 rounded-lg bg-amber-500/15 text-amber-700 dark:text-amber-300 flex items-center justify-center shrink-0">
+                <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.8} d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
+                </svg>
               </div>
               <div>
-                <h3 className="text-base font-extrabold text-amber-950 dark:text-amber-200">
-                  You Have {pendingInvitations.length} Pending Event Invitation{pendingInvitations.length > 1 ? "s" : ""}!
+                <h3 className="text-sm font-semibold text-amber-950 dark:text-amber-200">
+                  {pendingInvitations.length} Pending Event Invitation{pendingInvitations.length > 1 ? "s" : ""}
                 </h3>
-                <p className="text-xs text-amber-800/80 dark:text-amber-300/80">
-                  An organizer has invited you to collaborate as a team member. Accept below to access the event runsheet.
+                <p className="text-xs text-amber-800/80 dark:text-amber-300/80 mt-0.5">
+                  Accept an invitation below to join the event workspace and view your team and tasks.
                 </p>
               </div>
             </div>
 
-            <div className="space-y-3 pt-2">
+            <div className="space-y-2.5">
               {pendingInvitations.map((inv) => (
                 <div
                   key={inv.invitationId}
-                  className="p-4 rounded-2xl bg-white dark:bg-[#131B2E] border border-amber-500/20 flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-xs"
+                  className="p-3.5 rounded-lg bg-white dark:bg-[#131B2E] border border-amber-500/20 flex flex-col sm:flex-row sm:items-center justify-between gap-3"
                 >
                   <div className="space-y-0.5">
-                    <p className="text-sm font-bold text-slate-900 dark:text-white">
-                      {inv.eventName || "Event Operations"}
+                    <p className="text-sm font-semibold text-slate-900 dark:text-white">
+                      {inv.eventName || "Event"}
                     </p>
                     <p className="text-xs text-slate-500 dark:text-slate-400">
-                      Invited by: <span className="font-semibold text-slate-700 dark:text-slate-300">{inv.organizerName || "Organizer"}</span>
+                      Invited by {inv.organizerName || "Organizer"}
                     </p>
                   </div>
 
@@ -168,13 +169,12 @@ export default function DashboardPage() {
                       variant="primary"
                       isLoading={isAcceptingInviteId === inv.invitationId}
                       onClick={() => handleQuickAccept(inv)}
-                      className="bg-[#44D944] text-slate-950 font-bold text-xs hover:brightness-105 shadow-xs"
                     >
-                      Accept & Join
+                      Accept &amp; Join
                     </Button>
                     <Link href="/invitations">
-                      <Button size="sm" variant="secondary" className="text-xs">
-                        Review Details
+                      <Button size="sm" variant="secondary">
+                        Review
                       </Button>
                     </Link>
                   </div>
@@ -184,28 +184,29 @@ export default function DashboardPage() {
           </div>
         )}
 
-        <div className="p-8 text-center bg-white dark:bg-[#131B2E] border border-slate-200/80 dark:border-slate-800/80 rounded-2xl shadow-xs space-y-5">
-          <div className="w-16 h-16 rounded-2xl bg-[#44D944]/10 border border-[#44D944]/20 text-[#44D944] flex items-center justify-center mx-auto">
-            <svg className="w-8 h-8" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
+        <div className="p-8 text-center bg-white dark:bg-[#131B2E] border border-slate-200/80 dark:border-slate-800/80 rounded-xl space-y-4">
+          <div className="w-12 h-12 rounded-xl bg-[#44D944]/15 border border-[#44D944]/25 text-emerald-700 dark:text-[#44D944] flex items-center justify-center mx-auto">
+            <svg className="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.8} d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
             </svg>
           </div>
-          <div className="space-y-2">
-            <h2 className="text-xl sm:text-2xl font-black text-slate-900 dark:text-white tracking-tight">
-              Create Your First Event
-            </h2>
+          <div className="space-y-1.5">
+            <h1 className="text-xl font-bold text-slate-900 dark:text-white tracking-tight">
+              No events created yet
+            </h1>
             <p className="text-xs sm:text-sm text-slate-500 dark:text-slate-400 max-w-md mx-auto leading-relaxed">
-              Organize events, create teams, assign tasks, and track team members in real time.
+              Create your first event to organize teams, invite participants, and assign tasks with deadlines.
             </p>
           </div>
-          <div className="pt-2">
+          <div className="pt-1 flex flex-wrap items-center justify-center gap-3">
             <Link href="/events/create">
-              <Button
-                variant="primary"
-                size="lg"
-                className="bg-[#44D944] text-slate-950 font-bold text-xs px-6 hover:brightness-105 shadow-xs"
-              >
-                + Create New Event
+              <Button variant="primary" size="md">
+                + Create Event
+              </Button>
+            </Link>
+            <Link href="/invitations">
+              <Button variant="outline" size="md">
+                Check Invitations
               </Button>
             </Link>
           </div>
@@ -214,15 +215,14 @@ export default function DashboardPage() {
     );
   }
 
-  // Resolved user display name
   const userName = user ? `${user.firstName} ${user.lastName}` : "User";
 
-  // Resolved Organizer stats
   const eventSummary = organizerData?.eventSummary;
   const taskSummary = organizerData?.taskSummary;
   const teamList = organizerData?.teamSummary || [];
+  const criticalTasks = organizerData?.criticalTasks || [];
 
-  const eventName = selectedEvent?.eventName || eventSummary?.eventName || "Event Operations";
+  const eventName = selectedEvent?.eventName || eventSummary?.eventName || "Event";
   const venue = selectedEvent?.venue || eventSummary?.venue || "Venue not specified";
 
   let daysRemaining = 0;
@@ -239,22 +239,12 @@ export default function DashboardPage() {
     totalTasks: eventSummary?.totalTasks ?? 0,
     completedTasks: taskSummary?.completedTasks ?? 0,
     completionPercentage: taskSummary?.completedPercentage ?? 0,
-    pendingInvites: 0,
     overdueTasks: taskSummary?.overdueTasks ?? 0,
   };
 
   const statusDistribution = {
     pending: taskSummary?.pendingTasks ?? 0,
     inProgress: taskSummary?.inProgressTasks ?? 0,
-    completed: taskSummary?.completedTasks ?? 0,
-    overdue: taskSummary?.overdueTasks ?? 0,
-  };
-
-  const priorityLevels = {
-    low: organizerData?.prioritySummary?.low ?? 0,
-    medium: organizerData?.prioritySummary?.medium ?? 0,
-    high: organizerData?.prioritySummary?.high ?? 0,
-    critical: organizerData?.prioritySummary?.critical ?? 0,
   };
 
   const teamsPerformanceData = teamList.map((t) => ({
@@ -274,77 +264,72 @@ export default function DashboardPage() {
         : ("At Risk" as const)),
   }));
 
-  // Member View statistics
   const memberUserName = user?.firstName || "Member";
-  const memberTeamName = userTeamName || memberData?.profile?.team || "Event Team";
-  const memberEventName = selectedEvent?.eventName || "Event Operations";
+  const memberTeamName = userTeamName || memberData?.profile?.team || "Event Member";
+  const memberEventName = selectedEvent?.eventName || memberData?.activeEvent?.eventName || "Event";
 
   const memberStats = {
     assigned: memberData?.taskSummary?.assigned ?? 0,
     completed: memberData?.taskSummary?.completed ?? 0,
     pending: memberData?.taskSummary?.pending ?? 0,
     overdue: memberData?.taskSummary?.overdue ?? 0,
-    assignedTrend: memberData?.taskSummary?.assignedTrend || "Assigned to you",
-    completedTrend: memberData?.taskSummary?.completedTrend || "Completed tasks",
-    pendingTrend: memberData?.taskSummary?.pendingTrend || "Awaiting action",
-    overdueTrend: memberData?.taskSummary?.overdueTrend || "Overdue items",
   };
 
-  return (
-    <div className="space-y-6 select-none pb-12">
-      {/* Top Role / Perspective Switcher Pill */}
-      <div className="flex items-center justify-between gap-4">
-        <div className="flex items-center gap-1.5 p-1 rounded-2xl bg-slate-100 dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 shadow-xs">
-          <button
-            type="button"
-            onClick={() => setViewMode("organizer")}
-            className={`inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer ${
-              viewMode === "organizer"
-                ? "bg-[#44D944] text-slate-950 shadow-xs"
-                : "text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white"
-            }`}
-          >
-            <svg className="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
-            </svg>
-            <span>Organizer Dashboard</span>
-          </button>
-          <button
-            type="button"
-            onClick={() => setViewMode("member")}
-            className={`inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer ${
-              viewMode === "member"
-                ? "bg-[#44D944] text-slate-950 shadow-xs"
-                : "text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white"
-            }`}
-          >
-            <svg className="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
-            </svg>
-            <span>Member Dashboard</span>
-          </button>
-        </div>
-      </div>
+  const memberNotifications = (memberData?.notifications || []).slice(0, 4);
 
-      {/* Pending Invitations Alert Banner */}
+  return (
+    <div className="space-y-5 pb-12">
+      {/* Role Perspective Switcher (only shown when user is the Organizer of the active event) */}
+      {isActualOrganizer && (
+        <div className="flex items-center justify-between gap-4">
+          <div className="inline-flex items-center gap-1 p-1 rounded-lg bg-slate-100 dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800">
+            <button
+              type="button"
+              onClick={() => setViewMode("organizer")}
+              className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-semibold transition-colors cursor-pointer ${
+                viewMode === "organizer"
+                  ? "bg-[#44D944] text-slate-950"
+                  : "text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white"
+              }`}
+            >
+              <span>Organizer View</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => setViewMode("member")}
+              className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-semibold transition-colors cursor-pointer ${
+                viewMode === "member"
+                  ? "bg-[#44D944] text-slate-950"
+                  : "text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white"
+              }`}
+            >
+              <span>My Tasks View</span>
+            </button>
+          </div>
+        </div>
+      )}
+
+      {/* Pending Invitations Banner */}
       {pendingInvitations.length > 0 && (
-        <div className="p-4 rounded-2xl bg-amber-500/10 border border-amber-500/30 flex items-center justify-between gap-4 text-xs">
+        <div className="p-3.5 rounded-xl bg-amber-500/10 border border-amber-500/30 flex flex-wrap items-center justify-between gap-3 text-xs">
           <div className="flex items-center gap-2.5">
-            <span className="text-base">✉️</span>
-            <span className="font-bold text-amber-900 dark:text-amber-200">
-              You have {pendingInvitations.length} pending event invitation{pendingInvitations.length > 1 ? "s" : ""} waiting for your response.
+            <svg className="w-4 h-4 text-amber-600 dark:text-amber-400 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
+            </svg>
+            <span className="font-semibold text-amber-900 dark:text-amber-200">
+              You have {pendingInvitations.length} pending event invitation{pendingInvitations.length > 1 ? "s" : ""}.
             </span>
           </div>
           <Link href="/invitations">
-            <Button size="sm" variant="primary" className="bg-[#44D944] text-slate-950 font-bold text-xs hover:brightness-105 shadow-xs">
-              Review & Accept →
+            <Button size="sm" variant="primary">
+              Review Invitations
             </Button>
           </Link>
         </div>
       )}
 
       {error && (
-        <div className="p-4 rounded-2xl bg-red-50 dark:bg-red-950/40 border border-red-500/30 text-red-700 dark:text-red-300 text-xs font-semibold flex items-center gap-2">
+        <div className="p-3.5 rounded-xl bg-red-50 dark:bg-red-950/40 border border-red-500/30 text-red-700 dark:text-red-300 text-xs font-medium flex items-center gap-2">
           <svg className="w-4 h-4 text-red-500 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
           </svg>
@@ -354,28 +339,26 @@ export default function DashboardPage() {
 
       {isLoadingDashboard ? (
         <PageLoader />
-      ) : viewMode === "organizer" ? (
-        /* ========================================================= */
-        /* 1. ORGANIZER DASHBOARD                                   */
-        /* ========================================================= */
-        <div className="space-y-6">
+      ) : viewMode === "organizer" && isActualOrganizer ? (
+        <div className="space-y-5">
           <OrganizerHeroBanner
             userName={userName}
+            eventId={selectedEventId || undefined}
             eventName={eventName}
             venue={venue}
             daysRemaining={daysRemaining}
-            status={selectedEvent?.status ? `${selectedEvent.status} Event` : "Active Event"}
+            status={selectedEvent?.status ? `${selectedEvent.status}` : "Active"}
           />
 
-          {/* Inline Summary Bar */}
+          {/* Compact Summary Strip */}
           <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-2 py-3 px-4 bg-white dark:bg-[#131B2E] border border-slate-200/80 dark:border-slate-800 rounded-xl text-xs">
             <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
               <div className="flex items-center gap-1.5">
                 <span className="text-slate-500 dark:text-slate-400">Tasks:</span>
-                <span className="font-bold text-slate-900 dark:text-white">
+                <span className="font-semibold text-slate-900 dark:text-white">
                   {organizerMetrics.completedTasks} / {organizerMetrics.totalTasks} completed
                 </span>
-                <span className="text-[11px] font-semibold text-emerald-600 dark:text-emerald-400">
+                <span className="text-[11px] font-medium text-emerald-700 dark:text-emerald-400">
                   ({organizerMetrics.completionPercentage}%)
                 </span>
               </div>
@@ -398,7 +381,7 @@ export default function DashboardPage() {
                   <span className="text-slate-300 dark:text-slate-700 hidden sm:inline">·</span>
                   <div className="flex items-center gap-1.5">
                     <span className="text-slate-500 dark:text-slate-400">Overdue:</span>
-                    <span className="font-bold text-rose-600 dark:text-rose-400">
+                    <span className="font-semibold text-rose-600 dark:text-rose-400">
                       {organizerMetrics.overdueTasks}
                     </span>
                   </div>
@@ -407,71 +390,150 @@ export default function DashboardPage() {
             </div>
 
             <div className="flex items-center gap-3 text-slate-500 dark:text-slate-400">
-              <span>{organizerMetrics.teamsCount} teams</span>
+              <span>{organizerMetrics.teamsCount} {organizerMetrics.teamsCount === 1 ? "team" : "teams"}</span>
               <span>·</span>
-              <span>{organizerMetrics.membersCount} members</span>
+              <span>{organizerMetrics.membersCount} {organizerMetrics.membersCount === 1 ? "member" : "members"}</span>
             </div>
           </div>
 
-          {/* Main Table: Team Performance & Work Breakdown */}
           <TeamPerformanceTable teams={teamsPerformanceData} />
+
+          {/* Urgent / Critical Tasks requiring attention */}
+          {criticalTasks.length > 0 && (
+            <div className="p-5 rounded-xl bg-white dark:bg-[#131B2E] border border-slate-200/80 dark:border-slate-800 space-y-3">
+              <div className="flex items-center justify-between">
+                <h2 className="text-sm font-semibold text-slate-900 dark:text-white">
+                  Urgent &amp; Critical Tasks
+                </h2>
+                <Link
+                  href="/tasks"
+                  className="text-xs font-medium text-emerald-700 dark:text-emerald-400 hover:underline"
+                >
+                  View All Tasks
+                </Link>
+              </div>
+              <div className="divide-y divide-slate-100 dark:divide-slate-800/80">
+                {criticalTasks.slice(0, 5).map((task: any, idx: number) => (
+                  <div
+                    key={task.taskId || idx}
+                    className="py-2.5 flex items-center justify-between gap-4 text-xs"
+                  >
+                    <div className="min-w-0">
+                      {task.taskId ? (
+                        <Link
+                          href={`/tasks/${task.taskId}`}
+                          className="font-semibold text-slate-900 dark:text-white hover:text-emerald-600 dark:hover:text-emerald-400 truncate block"
+                        >
+                          {task.taskTitle}
+                        </Link>
+                      ) : (
+                        <p className="font-semibold text-slate-900 dark:text-white truncate">
+                          {task.taskTitle}
+                        </p>
+                      )}
+                      <p className="text-[11px] text-slate-500 dark:text-slate-400">
+                        {task.team || "Team"} ·{" "}
+                        {task.dueDate
+                          ? `Due ${new Date(task.dueDate).toLocaleDateString("en-US", {
+                              month: "short",
+                              day: "numeric",
+                            })}`
+                          : "No due date"}
+                      </p>
+                    </div>
+                    <span className="px-2 py-0.5 rounded-md bg-rose-500/10 text-rose-700 dark:text-rose-400 font-semibold text-[11px] shrink-0">
+                      {task.priority || "Critical"}
+                    </span>
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
         </div>
       ) : (
-        /* ========================================================= */
-        /* 2. MEMBER DASHBOARD VIEW                                 */
-        /* ========================================================= */
-        <div className="space-y-6">
+        <div className="space-y-5">
           <HeroBanner
             userName={memberUserName}
             teamName={memberTeamName}
             eventName={memberEventName}
           />
 
-          {/* Inline Member Summary Bar */}
-          <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-2 py-3 px-4 bg-white dark:bg-[#131B2E] border border-slate-200/80 dark:border-slate-800 rounded-xl text-xs">
-            <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
-              <div className="flex items-center gap-1.5">
-                <span className="text-slate-500 dark:text-slate-400">Assigned Tasks:</span>
-                <span className="font-bold text-slate-900 dark:text-white">
-                  {memberStats.assigned}
-                </span>
-              </div>
-              <span className="text-slate-300 dark:text-slate-700 hidden sm:inline">·</span>
-              <div className="flex items-center gap-1.5">
-                <span className="text-slate-500 dark:text-slate-400">Completed:</span>
-                <span className="font-semibold text-emerald-600 dark:text-emerald-400">
-                  {memberStats.completed}
-                </span>
-              </div>
-              <span className="text-slate-300 dark:text-slate-700 hidden sm:inline">·</span>
-              <div className="flex items-center gap-1.5">
-                <span className="text-slate-500 dark:text-slate-400">Pending Action:</span>
-                <span className="font-semibold text-amber-600 dark:text-amber-400">
-                  {memberStats.pending}
-                </span>
-              </div>
-              {memberStats.overdue > 0 && (
-                <>
-                  <span className="text-slate-300 dark:text-slate-700 hidden sm:inline">·</span>
-                  <div className="flex items-center gap-1.5">
-                    <span className="text-slate-500 dark:text-slate-400">Overdue:</span>
-                    <span className="font-bold text-rose-600 dark:text-rose-400">
-                      {memberStats.overdue}
-                    </span>
-                  </div>
-                </>
-              )}
+          {/* Compact Member Summary Strip */}
+          <div className="flex flex-wrap items-center gap-x-5 gap-y-2 py-3 px-4 bg-white dark:bg-[#131B2E] border border-slate-200/80 dark:border-slate-800 rounded-xl text-xs">
+            <div className="flex items-center gap-1.5">
+              <span className="text-slate-500 dark:text-slate-400">Assigned:</span>
+              <span className="font-semibold text-slate-900 dark:text-white">
+                {memberStats.assigned}
+              </span>
             </div>
+            <span className="text-slate-300 dark:text-slate-700 hidden sm:inline">·</span>
+            <div className="flex items-center gap-1.5">
+              <span className="text-slate-500 dark:text-slate-400">Completed:</span>
+              <span className="font-semibold text-emerald-600 dark:text-emerald-400">
+                {memberStats.completed}
+              </span>
+            </div>
+            <span className="text-slate-300 dark:text-slate-700 hidden sm:inline">·</span>
+            <div className="flex items-center gap-1.5">
+              <span className="text-slate-500 dark:text-slate-400">Pending Action:</span>
+              <span className="font-semibold text-amber-600 dark:text-amber-400">
+                {memberStats.pending}
+              </span>
+            </div>
+            {memberStats.overdue > 0 && (
+              <>
+                <span className="text-slate-300 dark:text-slate-700 hidden sm:inline">·</span>
+                <div className="flex items-center gap-1.5">
+                  <span className="text-slate-500 dark:text-slate-400">Overdue:</span>
+                  <span className="font-semibold text-rose-600 dark:text-rose-400">
+                    {memberStats.overdue}
+                  </span>
+                </div>
+              </>
+            )}
           </div>
 
-          {/* Action Items List */}
           <ActionItemsTable items={memberData?.actionItems || []} />
 
-          {/* Team and Active Event Info */}
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
             <MyTeamCard team={memberData?.myTeam} />
             <ActiveEventCard event={memberData?.activeEvent} />
           </div>
+
+          {memberNotifications.length > 0 && (
+            <div className="p-5 rounded-xl bg-white dark:bg-[#131B2E] border border-slate-200/80 dark:border-slate-800 space-y-3">
+              <div className="flex items-center justify-between">
+                <h2 className="text-sm font-semibold text-slate-900 dark:text-white">
+                  Recent Notifications
+                </h2>
+                <Link
+                  href="/notifications"
+                  className="text-xs font-medium text-emerald-700 dark:text-emerald-400 hover:underline"
+                >
+                  Open Notification Center
+                </Link>
+              </div>
+              <div className="divide-y divide-slate-100 dark:divide-slate-800/80">
+                {memberNotifications.map((n: any, idx: number) => (
+                  <div key={n.notificationId || idx} className="py-2.5 flex items-start justify-between gap-3 text-xs">
+                    <div className="min-w-0">
+                      <p className="font-medium text-slate-900 dark:text-white truncate">
+                        {n.title || "Notification"}
+                      </p>
+                      {n.message && (
+                        <p className="text-[11px] text-slate-500 dark:text-slate-400 truncate mt-0.5">
+                          {n.message}
+                        </p>
+                      )}
+                    </div>
+                    {!n.isRead && (
+                      <span className="w-2 h-2 rounded-full bg-[#44D944] shrink-0 mt-1" />
+                    )}
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
         </div>
       )}
     </div>

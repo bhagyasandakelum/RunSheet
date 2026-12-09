@@ -1,6 +1,7 @@
 "use client";
 
 import React from "react";
+import Link from "next/link";
 import { MyTeamWidget } from "@/services/dashboard-service";
 
 export interface MyTeamCardProps {
@@ -10,20 +11,22 @@ export interface MyTeamCardProps {
 export const MyTeamCard: React.FC<MyTeamCardProps> = ({ team }) => {
   if (!team || !team.teamName) {
     return (
-      <div className="rounded-2xl border border-slate-200/80 dark:border-slate-800 bg-white dark:bg-[#131b2e] p-5 shadow-xs flex flex-col justify-center items-center text-center min-h-[160px]">
-        <p className="text-xs text-slate-400 font-medium">You haven&apos;t been assigned to a team yet.</p>
+      <div className="rounded-xl border border-slate-200/80 dark:border-slate-800 bg-white dark:bg-[#131b2e] p-5 flex flex-col justify-center items-center text-center min-h-[150px]">
+        <p className="text-xs text-slate-500 dark:text-slate-400 font-medium">
+          You have not been assigned to a team in this event yet.
+        </p>
       </div>
     );
   }
 
-  const activeTeam = team;
-  const members = activeTeam.members || [];
-  const overflowCount = Math.max(0, (activeTeam.memberCount || members.length) - 3);
+  const members = team.members || [];
+  const overflowCount = Math.max(0, (team.memberCount || members.length) - 4);
 
   const getInitials = (name?: string) => {
     if (!name) return "U";
     return name
       .split(" ")
+      .filter(Boolean)
       .map((n) => n[0])
       .join("")
       .slice(0, 2)
@@ -31,28 +34,41 @@ export const MyTeamCard: React.FC<MyTeamCardProps> = ({ team }) => {
   };
 
   return (
-    <div className="rounded-2xl border border-slate-200/80 dark:border-slate-800 bg-white dark:bg-[#131b2e] p-5 shadow-xs flex flex-col justify-between min-h-[160px] select-none">
-      <div>
-        <div className="flex items-center gap-2 text-slate-800 dark:text-slate-200 font-bold text-sm">
-          <svg className="w-4 h-4 text-[#44D944]" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.2} d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z" />
-          </svg>
-          <span>My Team</span>
+    <div className="rounded-xl border border-slate-200/80 dark:border-slate-800 bg-white dark:bg-[#131b2e] p-5 flex flex-col justify-between min-h-[150px]">
+      <div className="flex items-start justify-between gap-2">
+        <div>
+          <span className="text-[11px] font-medium text-slate-400 uppercase tracking-wider">
+            My Team
+          </span>
+          <h3 className="text-sm font-semibold text-slate-900 dark:text-white mt-0.5">
+            {team.teamName}
+          </h3>
+          <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+            {team.memberCount || members.length}{" "}
+            {(team.memberCount || members.length) === 1 ? "member" : "members"}
+          </p>
         </div>
 
-        <p className="text-xs font-semibold text-slate-600 dark:text-slate-400 mt-1">
-          {activeTeam.teamName}
-        </p>
+        {team.teamId && (
+          <Link
+            href={`/teams/${team.teamId}`}
+            className="text-xs font-medium text-emerald-700 dark:text-emerald-400 hover:underline shrink-0"
+          >
+            View Team
+          </Link>
+        )}
       </div>
 
-      {/* Overlapping Avatar Stack */}
       <div className="flex items-center -space-x-2 mt-4">
-        {members.slice(0, 3).map((member, idx) => {
-          const memberName = member.name || `${member.firstName || ""} ${member.lastName || ""}`.trim() || "Member";
+        {members.slice(0, 4).map((member, idx) => {
+          const memberName =
+            member.name ||
+            `${member.firstName || ""} ${member.lastName || ""}`.trim() ||
+            "Member";
           return (
             <div
               key={member.userId || idx}
-              className="relative inline-block w-9 h-9 rounded-full ring-2 ring-white dark:ring-slate-900 overflow-hidden bg-emerald-700 text-white flex items-center justify-center text-xs font-bold shrink-0 shadow-xs"
+              className="relative inline-flex items-center justify-center w-8 h-8 rounded-full ring-2 ring-white dark:ring-[#131b2e] overflow-hidden bg-emerald-100 dark:bg-emerald-950 text-emerald-800 dark:text-emerald-200 text-[11px] font-semibold shrink-0"
               title={memberName}
             >
               {member.profilePhotoUrl ? (
@@ -69,9 +85,8 @@ export const MyTeamCard: React.FC<MyTeamCardProps> = ({ team }) => {
           );
         })}
 
-        {/* Overflow Badge */}
         {overflowCount > 0 && (
-          <div className="relative inline-flex items-center justify-center w-9 h-9 rounded-full ring-2 ring-white dark:ring-slate-900 bg-slate-200/90 dark:bg-slate-700 text-[11px] font-bold text-slate-700 dark:text-slate-200 shadow-xs">
+          <div className="relative inline-flex items-center justify-center w-8 h-8 rounded-full ring-2 ring-white dark:ring-[#131b2e] bg-slate-100 dark:bg-slate-800 text-[11px] font-semibold text-slate-600 dark:text-slate-300">
             +{overflowCount}
           </div>
         )}

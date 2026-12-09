@@ -6,13 +6,12 @@
   :root {
     color-scheme: light;
     --font-poppins: 'Poppins', sans-serif;
-    
+
     /* Primary Brand Colors */
     --color-primary: #44D944;
     --color-primary-hover: #38C238;
     --color-primary-active: #2EA62E;
     --color-primary-light: rgba(68, 217, 68, 0.12);
-    --color-primary-glow: rgba(68, 217, 68, 0.35);
 
     /* Light Mode Tokens */
     --background: #F8FAFC;
@@ -93,7 +92,7 @@
   --color-muted-foreground: var(--muted-foreground);
   --color-border: var(--border);
   --color-input: var(--input);
-  
+
   --color-success: var(--success);
   --color-warning: var(--warning);
   --color-error: var(--error);
@@ -112,29 +111,9 @@ body {
   -webkit-font-smoothing: antialiased;
 }
 
-/* Reusable Glassmorphism & UI Utilities */
 .glass-panel {
-  background: rgba(255, 255, 255, 0.7);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
+  background-color: var(--card);
   border: 1px solid var(--border);
-}
-
-.dark .glass-panel {
-  background: rgba(19, 27, 46, 0.75);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
-  border: 1px solid var(--border);
-}
-
-.glow-primary {
-  box-shadow: 0 0 20px var(--color-primary-glow);
-}
-
-.bg-dot-pattern {
-  background-color: #121418;
-  background-image: radial-gradient(rgba(255, 255, 255, 0.15) 1px, transparent 1px);
-  background-size: 20px 20px;
 }
 
 /* Custom Scrollbars */

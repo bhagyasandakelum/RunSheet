@@ -24,6 +24,7 @@ export const TeamPerformanceTable: React.FC<TeamPerformanceTableProps> = ({
   const getInitials = (name: string) => {
     return name
       .split(" ")
+      .filter(Boolean)
       .map((part) => part[0])
       .join("")
       .slice(0, 2)
@@ -37,7 +38,7 @@ export const TeamPerformanceTable: React.FC<TeamPerformanceTableProps> = ({
 
     if (finalStatus === "Completed") {
       return (
-        <span className="inline-flex items-center px-2.5 py-1 rounded-full text-[11px] font-bold bg-emerald-50 dark:bg-emerald-950/50 text-emerald-700 dark:text-emerald-300 border border-emerald-500/20">
+        <span className="inline-flex items-center px-2 py-0.5 rounded-md text-[11px] font-semibold bg-emerald-50 dark:bg-emerald-950/50 text-emerald-700 dark:text-emerald-300 border border-emerald-500/20">
           Completed
         </span>
       );
@@ -45,76 +46,64 @@ export const TeamPerformanceTable: React.FC<TeamPerformanceTableProps> = ({
 
     if (finalStatus === "On Track") {
       return (
-        <span className="inline-flex items-center px-2.5 py-1 rounded-full text-[11px] font-bold bg-sky-50 dark:bg-sky-950/50 text-sky-700 dark:text-sky-300 border border-sky-500/20">
+        <span className="inline-flex items-center px-2 py-0.5 rounded-md text-[11px] font-semibold bg-sky-50 dark:bg-sky-950/50 text-sky-700 dark:text-sky-300 border border-sky-500/20">
           On Track
         </span>
       );
     }
 
     return (
-      <span className="inline-flex items-center px-2.5 py-1 rounded-full text-[11px] font-bold bg-rose-50 dark:bg-rose-950/50 text-rose-700 dark:text-rose-300 border border-rose-500/20">
+      <span className="inline-flex items-center px-2 py-0.5 rounded-md text-[11px] font-semibold bg-rose-50 dark:bg-rose-950/50 text-rose-700 dark:text-rose-300 border border-rose-500/20">
         At Risk
       </span>
     );
   };
 
-  const getAvatarStyles = (index: number) => {
-    if (index % 3 === 0) {
-      return "bg-emerald-100 dark:bg-emerald-950/70 text-emerald-800 dark:text-emerald-300 border-emerald-300/50";
-    }
-    if (index % 3 === 1) {
-      return "bg-sky-100 dark:bg-sky-950/70 text-sky-800 dark:text-sky-300 border-sky-300/50";
-    }
-    return "bg-rose-100 dark:bg-rose-950/70 text-rose-800 dark:text-rose-300 border-rose-300/50";
-  };
-
   const getProgressBarColor = (percentage: number) => {
-    if (percentage >= 100) return "bg-[#15803D] dark:bg-[#22C55E]";
-    if (percentage >= 70) return "bg-[#0284C7] dark:bg-[#38BDF8]";
-    return "bg-[#B91C1C] dark:bg-[#EF4444]";
+    if (percentage >= 100) return "bg-[#44D944]";
+    if (percentage >= 70) return "bg-sky-500";
+    return "bg-rose-500";
   };
 
   return (
-    <div className="p-6 rounded-3xl bg-white dark:bg-[#131B2E] border border-slate-200/80 dark:border-slate-800/80 shadow-xs select-none">
-      {/* Header */}
-      <div className="flex items-center justify-between mb-5">
-        <h2 className="text-base font-bold text-slate-900 dark:text-white">
-          Team Performance
+    <div className="p-5 rounded-xl bg-white dark:bg-[#131B2E] border border-slate-200/80 dark:border-slate-800/80">
+      <div className="flex items-center justify-between mb-4">
+        <h2 className="text-sm font-semibold text-slate-900 dark:text-white">
+          Teams &amp; Progress
         </h2>
         <Link
           href="/teams"
-          className="text-xs font-bold text-[#15803D] dark:text-emerald-400 hover:underline flex items-center gap-1 transition-colors"
+          className="text-xs font-medium text-emerald-700 dark:text-emerald-400 hover:underline"
         >
-          <span>View All Teams</span>
+          View All Teams
         </Link>
       </div>
 
-      {/* Responsive Table */}
       <div className="overflow-x-auto">
         <table className="w-full text-left border-collapse">
           <thead>
-            <tr className="border-b border-slate-100 dark:border-slate-800 text-[10px] font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500">
-              <th className="pb-3 font-bold">TEAM NAME</th>
-              <th className="pb-3 font-bold">LEADER</th>
-              <th className="pb-3 font-bold">MEMBERS</th>
-              <th className="pb-3 font-bold">TASKS</th>
-              <th className="pb-3 font-bold w-44">PROGRESS</th>
-              <th className="pb-3 font-bold text-right">STATUS</th>
+            <tr className="border-b border-slate-100 dark:border-slate-800 text-[11px] font-semibold uppercase tracking-wider text-slate-400 dark:text-slate-500">
+              <th className="pb-2.5 pr-4">Team</th>
+              <th className="pb-2.5 px-3">Leader</th>
+              <th className="pb-2.5 px-3">Members</th>
+              <th className="pb-2.5 px-3">Tasks</th>
+              <th className="pb-2.5 px-3 w-44">Progress</th>
+              <th className="pb-2.5 pl-3 text-right">Status</th>
             </tr>
           </thead>
-          <tbody className="divide-y divide-slate-100 dark:divide-slate-800 text-xs font-medium text-slate-700 dark:text-slate-200">
+          <tbody className="divide-y divide-slate-100 dark:divide-slate-800/80 text-xs text-slate-700 dark:text-slate-200">
             {teams.length === 0 ? (
               <tr>
-                <td colSpan={6} className="py-8 text-center text-xs text-slate-400 font-medium">
+                <td colSpan={6} className="py-10 text-center text-xs text-slate-500 dark:text-slate-400">
                   No teams created for this event yet.{" "}
-                  <Link href="/teams/create" className="text-emerald-600 font-bold hover:underline">
+                  <Link href="/teams/create" className="text-emerald-600 dark:text-emerald-400 font-semibold hover:underline">
                     Create a team
                   </Link>{" "}
-                  to track performance.
+                  to organize members and tasks.
                 </td>
               </tr>
             ) : (
-              teams.map((item, idx) => {
+              teams.map((item) => {
                 const percentage =
                   item.completionPercentage ??
                   (item.totalTasks > 0
@@ -124,51 +113,57 @@ export const TeamPerformanceTable: React.FC<TeamPerformanceTableProps> = ({
                 return (
                   <tr
                     key={item.teamId || item.teamName}
-                    className="hover:bg-slate-50/60 dark:hover:bg-slate-800/30 transition-colors"
+                    className="hover:bg-slate-50/70 dark:hover:bg-slate-800/30 transition-colors"
                   >
-                    {/* Team Name with Initials Box */}
-                    <td className="py-3.5 flex items-center gap-2.5">
-                      <div
-                        className={`w-7 h-7 rounded-lg border flex items-center justify-center font-bold text-[11px] shrink-0 ${getAvatarStyles(
-                          idx
-                        )}`}
-                      >
-                        {getInitials(item.teamName)}
+                    <td className="py-3 pr-4">
+                      <div className="flex items-center gap-2.5">
+                        <div className="w-7 h-7 rounded-lg bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 flex items-center justify-center font-semibold text-[11px] text-slate-700 dark:text-slate-200 shrink-0">
+                          {getInitials(item.teamName)}
+                        </div>
+                        {item.teamId ? (
+                          <Link
+                            href={`/teams/${item.teamId}`}
+                            className="font-semibold text-slate-900 dark:text-white hover:text-emerald-600 dark:hover:text-emerald-400 transition-colors"
+                          >
+                            {item.teamName}
+                          </Link>
+                        ) : (
+                          <span className="font-semibold text-slate-900 dark:text-white">
+                            {item.teamName}
+                          </span>
+                        )}
                       </div>
-                      <span className="font-bold text-slate-900 dark:text-white">
-                        {item.teamName}
-                      </span>
                     </td>
 
-                    {/* Leader */}
-                    <td className="py-3.5 text-slate-600 dark:text-slate-300">
+                    <td className="py-3 px-3 text-slate-600 dark:text-slate-300 whitespace-nowrap">
                       {item.leaderName || "Unassigned"}
                     </td>
 
-                    {/* Members */}
-                    <td className="py-3.5 text-slate-600 dark:text-slate-300">
+                    <td className="py-3 px-3 text-slate-600 dark:text-slate-300 whitespace-nowrap">
                       {item.memberCount}
                     </td>
 
-                    {/* Tasks */}
-                    <td className="py-3.5 text-slate-600 dark:text-slate-300">
+                    <td className="py-3 px-3 text-slate-600 dark:text-slate-300 whitespace-nowrap">
                       {item.completedTasks} / {item.totalTasks}
                     </td>
 
-                    {/* Progress Bar */}
-                    <td className="py-3.5">
-                      <div className="w-full h-2 rounded-full bg-slate-100 dark:bg-slate-800 overflow-hidden">
-                        <div
-                          style={{ width: `${Math.min(percentage, 100)}%` }}
-                          className={`h-full rounded-full transition-all duration-500 ${getProgressBarColor(
-                            percentage
-                          )}`}
-                        />
+                    <td className="py-3 px-3">
+                      <div className="flex items-center gap-2.5">
+                        <div className="flex-1 h-1.5 rounded-full bg-slate-100 dark:bg-slate-800 overflow-hidden">
+                          <div
+                            style={{ width: `${Math.min(percentage, 100)}%` }}
+                            className={`h-full rounded-full transition-all duration-300 ${getProgressBarColor(
+                              percentage
+                            )}`}
+                          />
+                        </div>
+                        <span className="text-[11px] font-medium text-slate-500 dark:text-slate-400 w-8 text-right">
+                          {percentage}%
+                        </span>
                       </div>
                     </td>
 
-                    {/* Status Badge */}
-                    <td className="py-3.5 text-right">
+                    <td className="py-3 pl-3 text-right whitespace-nowrap">
                       {getStatusBadge(item.status, percentage)}
                     </td>
                   </tr>

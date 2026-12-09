@@ -11,8 +11,8 @@ export interface InviteMemberLivePreviewProps {
 }
 
 export const InviteMemberLivePreview: React.FC<InviteMemberLivePreviewProps> = ({
-  eventName = "Your Event Title",
-  inviteeEmail = "member@organization.com",
+  eventName = "Select an event",
+  inviteeEmail,
   message,
 }) => {
   const currentDate = new Date().toLocaleDateString("en-US", {
@@ -30,71 +30,65 @@ export const InviteMemberLivePreview: React.FC<InviteMemberLivePreviewProps> = (
   return (
     <div className="space-y-4">
       <div className="flex items-center gap-2">
-        <span className="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse" />
-        <h4 className="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
-          Live Preview
+        <span className="w-2 h-2 rounded-full bg-emerald-500" />
+        <h4 className="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+          Invitation Preview
         </h4>
       </div>
 
-      {/* Preview Card */}
-      <div className="rounded-2xl bg-white dark:bg-[#131B2E] border border-slate-200/80 dark:border-slate-800/80 shadow-md overflow-hidden transition-all duration-300">
-        {/* Banner with Event Tag */}
-        <div className="relative h-28 w-full bg-gradient-to-tr from-slate-900 via-indigo-950 to-teal-900 p-4 flex flex-col justify-between overflow-hidden">
-          <div className="absolute inset-0 bg-[radial-gradient(#38bdf8_1px,transparent_1px)] [background-size:14px_14px] opacity-20" />
-
-          <div className="relative z-10 flex items-center justify-between">
+      <div className="rounded-xl bg-white dark:bg-[#131B2E] border border-slate-200/80 dark:border-slate-800/80 overflow-hidden">
+        <div className="h-24 w-full bg-slate-900 dark:bg-slate-950 p-4 flex flex-col justify-between border-b border-slate-800">
+          <div className="flex items-center justify-between">
             <RunSheetLogo size="xs" textClassName="text-white text-xs font-bold" />
             <Badge variant="warning" size="sm">
               Pending
             </Badge>
           </div>
 
-          <div className="relative z-10">
-            <h3 className="text-base font-black text-white truncate">
-              {eventName}
-            </h3>
-          </div>
+          <h3 className="text-sm font-semibold text-white truncate">
+            {eventName}
+          </h3>
         </div>
 
-        {/* Content Area */}
         <div className="p-4 space-y-3.5">
           <div className="space-y-1">
-            <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider block">
-              Recipient Invitee
+            <span className="text-[11px] font-medium text-slate-400 uppercase tracking-wider block">
+              Recipient
             </span>
-            <p className="text-xs font-bold text-slate-900 dark:text-white truncate">
-              {inviteeEmail || "recipient@example.com"}
+            <p className="text-xs font-semibold text-slate-900 dark:text-white truncate">
+              {inviteeEmail || "Enter recipient email"}
             </p>
           </div>
 
-          <div className="grid grid-cols-2 gap-2 text-xs pt-1 border-t border-slate-100 dark:border-slate-800">
+          <div className="grid grid-cols-2 gap-2 text-xs pt-2 border-t border-slate-100 dark:border-slate-800">
             <div>
-              <span className="text-[10px] text-slate-400 font-semibold block">Sent Date</span>
-              <span className="font-bold text-slate-700 dark:text-slate-300">{currentDate}</span>
+              <span className="text-[11px] text-slate-400 font-medium block">Sent Date</span>
+              <span className="font-semibold text-slate-700 dark:text-slate-300">{currentDate}</span>
             </div>
             <div>
-              <span className="text-[10px] text-slate-400 font-semibold block">Valid Until</span>
-              <span className="font-bold text-amber-600 dark:text-amber-400">{expiryDate}</span>
+              <span className="text-[11px] text-slate-400 font-medium block">Valid Until</span>
+              <span className="font-semibold text-amber-600 dark:text-amber-400">{expiryDate}</span>
             </div>
           </div>
 
           {message && (
-            <div className="p-3 rounded-xl bg-slate-50 dark:bg-slate-900/60 border border-slate-200/60 dark:border-slate-800 text-xs italic text-slate-600 dark:text-slate-300">
+            <div className="p-3 rounded-lg bg-slate-50 dark:bg-slate-900/60 border border-slate-200/60 dark:border-slate-800 text-xs text-slate-600 dark:text-slate-300">
               &ldquo;{message}&rdquo;
             </div>
           )}
         </div>
       </div>
 
-      {/* IMPORTANT RULES Callout */}
-      <div className="p-4 rounded-2xl bg-sky-50/80 dark:bg-sky-950/30 border border-sky-200/60 dark:border-sky-900/40 space-y-2 text-xs text-sky-950 dark:text-sky-200">
-        <div className="flex items-center gap-1.5 font-bold uppercase tracking-wider text-[11px] text-sky-700 dark:text-sky-300">
-          <span>ℹ️</span>
-          <span>Important Rules</span>
+      <div className="p-4 rounded-xl bg-slate-50 dark:bg-slate-900/50 border border-slate-200/80 dark:border-slate-800 space-y-2 text-xs text-slate-700 dark:text-slate-300">
+        <div className="flex items-center gap-1.5 font-semibold text-[11px] uppercase tracking-wider text-slate-600 dark:text-slate-300">
+          <svg className="w-3.5 h-3.5 text-slate-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+          </svg>
+          <span>Invitation Notes</span>
         </div>
-        <ul className="space-y-1 text-[11px] text-sky-800 dark:text-sky-300 list-disc list-inside">
-          <li>One invitation per user per event.</li>
-          <li>Accepted invitations automatically create an Event Member.</li>
+        <ul className="space-y-1 text-[11px] text-slate-600 dark:text-slate-400 list-disc list-inside">
+          <li>One active invitation per user per event.</li>
+          <li>Accepted invitations add the user as an event member.</li>
           <li>Expired invitations can be re-sent anytime.</li>
         </ul>
       </div>

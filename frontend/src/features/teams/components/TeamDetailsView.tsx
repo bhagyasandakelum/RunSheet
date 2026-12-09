@@ -120,8 +120,8 @@ export const TeamDetailsView: React.FC<TeamDetailsViewProps> = ({ teamId }) => {
     team.leaderName ||
     (leaderUser ? `${leaderUser.firstName} ${leaderUser.lastName}` : null);
   const leaderAvatar = leaderUser?.profilePhotoUrl || null;
-  const leaderEmail = leaderUser?.email || "leader@runsheet.app";
-  const leaderPhone = leaderUser?.phoneNumber || "+1 (555) 019-2834";
+  const leaderEmail = leaderUser?.email || "Email not provided";
+  const leaderPhone = leaderUser?.phoneNumber || null;
   const leaderJoined = leaderObj?.joinedAt
     ? new Date(leaderObj.joinedAt).toLocaleDateString("en-US", {
       month: "short",
@@ -312,11 +312,13 @@ export const TeamDetailsView: React.FC<TeamDetailsViewProps> = ({ teamId }) => {
                 )}
               </div>
               <div className="min-w-0">
-                <h3 className="text-base font-extrabold text-slate-900 dark:text-white truncate">
+                <h3 className="text-base font-bold text-slate-900 dark:text-white truncate">
                   {leaderName || "No Leader Assigned"}
                 </h3>
                 <p className="text-xs text-slate-400 truncate mt-0.5">{leaderEmail}</p>
-                <p className="text-xs text-slate-400 truncate mt-0.5">{leaderPhone}</p>
+                {leaderPhone && (
+                  <p className="text-xs text-slate-400 truncate mt-0.5">{leaderPhone}</p>
+                )}
               </div>
             </div>
 

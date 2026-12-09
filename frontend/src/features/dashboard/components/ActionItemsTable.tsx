@@ -17,8 +17,8 @@ export const ActionItemsTable: React.FC<ActionItemsTableProps> = ({
 }) => {
   const [localItems, setLocalItems] = useState<MemberActionItem[]>(items);
   const [updatingId, setUpdatingId] = useState<string | null>(null);
+  const [updateError, setUpdateError] = useState<string | null>(null);
 
-  // Sync with prop when it changes
   React.useEffect(() => {
     setLocalItems(items || []);
   }, [items]);
@@ -33,7 +33,9 @@ export const ActionItemsTable: React.FC<ActionItemsTableProps> = ({
       nextStatus = AssignmentStatus.Assigned;
     }
 
-    // Optimistic update
+    const previousStatus = item.assignmentStatus;
+    setUpdateError(null);
+
     setLocalItems((prev) =>
       prev.map((it) =>
         it.taskAssignmentId === item.taskAssignmentId
@@ -52,8 +54,17 @@ export const ActionItemsTable: React.FC<ActionItemsTableProps> = ({
         await taskAssignmentService.updateAssignmentStatus(item.taskAssignmentId, {
           assignmentStatus: nextStatus,
         });
-      } catch (err) {
-        console.error("Failed to update assignment status:", err);
+      } catch (err: any) {
+        setLocalItems((prev) =>
+          prev.map((it) =>
+            it.taskAssignmentId === item.taskAssignmentId
+              ? { ...it, assignmentStatus: previousStatus }
+              : it
+          )
+        );
+        setUpdateError(
+          err?.response?.data?.message || err?.message || "Failed to update task progress."
+        );
       } finally {
         setUpdatingId(null);
       }
@@ -64,16 +75,13 @@ export const ActionItemsTable: React.FC<ActionItemsTableProps> = ({
     const p = (priority || "Medium").toLowerCase();
     if (p === "high" || p === "critical") {
       return (
-        <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md text-[11px] font-semibold bg-red-100/80 text-red-700 dark:bg-red-950/60 dark:text-red-300 border border-red-200/60 dark:border-red-900/40">
-          <svg className="w-3 h-3" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
-          </svg>
+        <span className="inline-flex items-center px-2 py-0.5 rounded-md text-[11px] font-semibold bg-rose-50 text-rose-700 dark:bg-rose-950/50 dark:text-rose-300 border border-rose-200/70 dark:border-rose-900/50">
           {priority}
         </span>
       );
     }
     return (
-      <span className="inline-flex items-center px-2.5 py-1 rounded-md text-[11px] font-semibold bg-blue-50 text-blue-700 dark:bg-blue-950/50 dark:text-blue-300 border border-blue-200/60 dark:border-blue-900/40">
+      <span className="inline-flex items-center px-2 py-0.5 rounded-md text-[11px] font-medium bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-300 border border-slate-200/70 dark:border-slate-700">
         {priority}
       </span>
     );
@@ -83,115 +91,111 @@ export const ActionItemsTable: React.FC<ActionItemsTableProps> = ({
     const s = (status || "Assigned").toLowerCase();
     if (s === "completed") {
       return (
-        <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md text-[11px] font-semibold bg-emerald-500/15 text-emerald-700 dark:text-emerald-400 border border-emerald-500/25">
-          <svg className="w-3 h-3" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M5 13l4 4L19 7" />
-          </svg>
+        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[11px] font-semibold bg-emerald-500/15 text-emerald-700 dark:text-emerald-400 border border-emerald-500/25">
           Completed
         </span>
       );
     }
     if (s === "inprogress" || s === "in progress") {
       return (
-        <span className="inline-flex items-center px-2.5 py-1 rounded-md text-[11px] font-semibold bg-blue-100 text-blue-800 dark:bg-blue-900/50 dark:text-blue-200">
+        <span className="inline-flex items-center px-2 py-0.5 rounded-md text-[11px] font-semibold bg-blue-50 text-blue-700 dark:bg-blue-950/50 dark:text-blue-300 border border-blue-200/60 dark:border-blue-800/60">
           In Progress
         </span>
       );
     }
     return (
-      <span className="inline-flex items-center px-2.5 py-1 rounded-md text-[11px] font-semibold bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-300">
+      <span className="inline-flex items-center px-2 py-0.5 rounded-md text-[11px] font-medium bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-300">
         Assigned
       </span>
     );
   };
 
-  const displayList = localItems;
-
   return (
-    <div className="rounded-2xl border border-slate-200/80 dark:border-slate-800 bg-white dark:bg-[#131b2e] p-5 md:p-6 shadow-xs select-none">
-      {/* Header */}
-      <div className="flex items-center justify-between mb-5">
-        <div className="flex items-center gap-2.5">
-          <div className="w-7 h-7 rounded-lg bg-emerald-100/80 dark:bg-emerald-950/60 flex items-center justify-center text-emerald-600 dark:text-emerald-400">
-            <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 6h16M4 10h16M4 14h16M4 18h16" />
-            </svg>
-          </div>
-          <h2 className="text-base font-bold text-slate-900 dark:text-white tracking-tight">
-            Action Items
-          </h2>
-        </div>
+    <div className="rounded-xl border border-slate-200/80 dark:border-slate-800 bg-white dark:bg-[#131b2e] p-5">
+      <div className="flex items-center justify-between mb-4">
+        <h2 className="text-sm font-semibold text-slate-900 dark:text-white">
+          My Assigned Tasks
+        </h2>
 
         <Link
           href="/tasks"
-          className="inline-flex items-center gap-1 text-xs font-semibold text-emerald-600 hover:text-emerald-700 dark:text-emerald-400 hover:underline"
+          className="text-xs font-medium text-emerald-700 hover:underline dark:text-emerald-400"
         >
-          <span>View All</span>
-          <svg className="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M14 5l7 7m0 0l-7 7m7-7H3" />
-          </svg>
+          View All Tasks
         </Link>
       </div>
 
-      {/* Table */}
+      {updateError && (
+        <div className="mb-3 p-2.5 rounded-lg bg-red-50 dark:bg-red-950/30 border border-red-500/20 text-xs text-red-700 dark:text-red-300">
+          {updateError}
+        </div>
+      )}
+
       <div className="overflow-x-auto">
         <table className="w-full text-left border-collapse">
           <thead>
             <tr className="border-b border-slate-100 dark:border-slate-800/80 text-[11px] font-semibold text-slate-400 dark:text-slate-500 uppercase tracking-wider">
-              <th className="pb-3 pr-4 font-semibold">Task</th>
-              <th className="pb-3 px-4 font-semibold">Priority</th>
-              <th className="pb-3 px-4 font-semibold">Status</th>
-              <th className="pb-3 pl-4 font-semibold text-right">Action</th>
+              <th className="pb-2.5 pr-4">Task</th>
+              <th className="pb-2.5 px-3">Due</th>
+              <th className="pb-2.5 px-3">Priority</th>
+              <th className="pb-2.5 px-3">Status</th>
+              <th className="pb-2.5 pl-3 text-right">Update</th>
             </tr>
           </thead>
-          <tbody className="divide-y divide-slate-100/80 dark:divide-slate-800/50">
-            {displayList.length === 0 ? (
+          <tbody className="divide-y divide-slate-100/80 dark:divide-slate-800/50 text-xs">
+            {localItems.length === 0 ? (
               <tr>
-                <td colSpan={4} className="py-8 text-center text-xs text-slate-400 font-medium">
-                  No action items assigned to you yet.
+                <td colSpan={5} className="py-10 text-center text-xs text-slate-500 dark:text-slate-400">
+                  No tasks are currently assigned to you.
                 </td>
               </tr>
             ) : (
-              displayList.map((item) => (
+              localItems.map((item) => (
                 <tr
                   key={item.taskAssignmentId}
-                  className="group hover:bg-slate-50/70 dark:hover:bg-slate-800/40 transition-colors"
+                  className="hover:bg-slate-50/70 dark:hover:bg-slate-800/30 transition-colors"
                 >
-                  {/* Task Title & Location */}
-                  <td className="py-3.5 pr-4">
-                    <p className="text-xs font-bold text-slate-900 dark:text-white leading-snug">
+                  <td className="py-3 pr-4">
+                    <Link
+                      href={`/tasks/${item.taskId}`}
+                      className="font-semibold text-slate-900 dark:text-white hover:text-emerald-600 dark:hover:text-emerald-400 transition-colors block"
+                    >
                       {item.taskTitle}
-                    </p>
-                    <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5 leading-snug">
-                      {item.location || item.teamName || "General Area"}
+                    </Link>
+                    <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">
+                      {item.location || item.teamName || "Event Task"}
                     </p>
                   </td>
 
-                  {/* Priority */}
-                  <td className="py-3.5 px-4 whitespace-nowrap">
+                  <td className="py-3 px-3 whitespace-nowrap text-slate-500 dark:text-slate-400">
+                    {item.dueDate
+                      ? new Date(item.dueDate).toLocaleDateString("en-US", {
+                          month: "short",
+                          day: "numeric",
+                        })
+                      : "—"}
+                  </td>
+
+                  <td className="py-3 px-3 whitespace-nowrap">
                     {renderPriorityBadge(item.priority)}
                   </td>
 
-                  {/* Status */}
-                  <td className="py-3.5 px-4 whitespace-nowrap">
+                  <td className="py-3 px-3 whitespace-nowrap">
                     {renderStatusBadge(item.assignmentStatus)}
                   </td>
 
-                  {/* Action */}
-                  <td className="py-3.5 pl-4 text-right whitespace-nowrap">
+                  <td className="py-3 pl-3 text-right whitespace-nowrap">
                     <button
+                      type="button"
                       onClick={() => handleToggleStatus(item)}
                       disabled={updatingId === item.taskAssignmentId}
-                      className="inline-flex items-center gap-1 px-3 py-1 rounded-lg text-xs font-semibold text-slate-700 dark:text-slate-300 bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 transition-colors cursor-pointer"
-                      title="Click to toggle status"
+                      className="inline-flex items-center px-2.5 py-1 rounded-lg text-xs font-medium text-slate-700 dark:text-slate-200 bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 transition-colors cursor-pointer disabled:opacity-50"
                     >
-                      {item.assignmentStatus === "Completed" ? (
-                        <span className="text-emerald-600 dark:text-emerald-400">Reopen</span>
-                      ) : item.assignmentStatus === "InProgress" ? (
-                        <span className="text-emerald-600 dark:text-emerald-400">Mark Done</span>
-                      ) : (
-                        <span>Start</span>
-                      )}
+                      {item.assignmentStatus === "Completed"
+                        ? "Reopen"
+                        : item.assignmentStatus === "InProgress"
+                        ? "Mark Done"
+                        : "Start"}
                     </button>
                   </td>
                 </tr>

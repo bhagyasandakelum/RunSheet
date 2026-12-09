@@ -109,29 +109,29 @@ export const EventDetailsView: React.FC<EventDetailsViewProps> = ({ eventId }) =
     switch (status) {
       case EventStatus.Active:
         return (
-          <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-400/30 text-xs font-bold tracking-wider uppercase backdrop-blur-md">
-            <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
+          <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-md bg-emerald-500/20 text-emerald-300 border border-emerald-400/30 text-xs font-semibold tracking-wider uppercase">
+            <span className="w-1.5 h-1.5 rounded-full bg-emerald-400" />
             ACTIVE EVENT
           </span>
         );
       case EventStatus.Planning:
         return (
-          <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-sky-500/20 text-sky-300 border border-sky-400/30 text-xs font-bold tracking-wider uppercase backdrop-blur-md">
-            <span className="w-2 h-2 rounded-full bg-sky-400" />
+          <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-md bg-sky-500/20 text-sky-300 border border-sky-400/30 text-xs font-semibold tracking-wider uppercase">
+            <span className="w-1.5 h-1.5 rounded-full bg-sky-400" />
             PLANNING
           </span>
         );
       case EventStatus.Draft:
         return (
-          <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-slate-500/20 text-slate-300 border border-slate-400/30 text-xs font-bold tracking-wider uppercase backdrop-blur-md">
-            <span className="w-2 h-2 rounded-full bg-slate-400" />
+          <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-md bg-slate-500/20 text-slate-300 border border-slate-400/30 text-xs font-semibold tracking-wider uppercase">
+            <span className="w-1.5 h-1.5 rounded-full bg-slate-400" />
             DRAFT
           </span>
         );
       case EventStatus.Completed:
         return (
-          <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-teal-500/20 text-teal-300 border border-teal-400/30 text-xs font-bold tracking-wider uppercase backdrop-blur-md">
-            <span className="w-2 h-2 rounded-full bg-teal-400" />
+          <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-md bg-teal-500/20 text-teal-300 border border-teal-400/30 text-xs font-semibold tracking-wider uppercase">
+            <span className="w-1.5 h-1.5 rounded-full bg-teal-400" />
             COMPLETED
           </span>
         );
@@ -396,9 +396,9 @@ export const EventDetailsView: React.FC<EventDetailsViewProps> = ({ eventId }) =
                   </div>
 
                   {/* Progress Bar */}
-                  <div className="w-full h-2 rounded-full bg-slate-200 dark:bg-slate-800 overflow-hidden">
+                  <div className="w-full h-1.5 rounded-full bg-slate-200 dark:bg-slate-800 overflow-hidden">
                     <div
-                      className={`h-full bg-gradient-to-r ${color.bar} rounded-full transition-all duration-500`}
+                      className="h-full bg-[#44D944] rounded-full transition-all duration-300"
                       style={{ width: `${progress}%` }}
                     />
                   </div>

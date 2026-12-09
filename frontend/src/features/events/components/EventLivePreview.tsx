@@ -81,14 +81,14 @@ export const EventLivePreview: React.FC<EventLivePreviewProps> = ({
   return (
     <div className="space-y-3">
       <div className="flex items-center gap-2">
-        <span className="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse" />
-        <h4 className="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
-          Live Preview
+        <span className="w-2 h-2 rounded-full bg-emerald-500" />
+        <h4 className="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+          Preview
         </h4>
       </div>
 
       {/* Card Body */}
-      <div className="rounded-2xl bg-white dark:bg-[#131B2E] border border-slate-200/80 dark:border-slate-800/80 shadow-xs overflow-hidden transition-all duration-200">
+      <div className="rounded-xl bg-white dark:bg-[#131B2E] border border-slate-200/80 dark:border-slate-800/80 overflow-hidden">
         {/* Visual Cover Banner */}
         <div className="relative h-28 w-full bg-slate-900 dark:bg-slate-950 p-4 flex flex-col justify-between overflow-hidden border-b border-slate-200/60 dark:border-slate-800">
           {/* Top Bar inside Banner */}
@@ -182,7 +182,7 @@ export const EventLivePreview: React.FC<EventLivePreviewProps> = ({
             </div>
             <div className="w-full h-1.5 rounded-full bg-slate-100 dark:bg-slate-800 overflow-hidden">
               <div
-                className="h-full bg-gradient-to-r from-emerald-500 to-teal-400 rounded-full transition-all duration-500"
+                className="h-full bg-[#44D944] rounded-full transition-all duration-300"
                 style={{ width: `${progress}%` }}
               />
             </div>

@@ -14,11 +14,9 @@ const poppins = Poppins({
 });
 
 export const metadata: Metadata = {
-  title: "RunSheet | Cloud-Native Event Management System",
-  description: "Enterprise Cloud-Native Event Operations & Workforce Execution System",
-  icons: {
-    icon: "/favicon.ico",
-  },
+  title: "RunSheet | Event Management & Team Collaboration",
+  description:
+    "Organize events, structure teams, assign tasks with deadlines, and coordinate event operations in one place.",
 };
 
 export const viewport: Viewport = {
